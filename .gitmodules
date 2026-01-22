@@ -1,0 +1,6 @@
+[submodule "backend"]
+	path = backend
+	url = https://github.com/CRISTIANLOPEZ16/vivetori-back.git
+[submodule "front"]
+	path = front
+	url = https://github.com/CRISTIANLOPEZ16/vivetori-front.git

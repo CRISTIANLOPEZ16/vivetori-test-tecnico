@@ -1,0 +1,10 @@
+api/.git
+api/.mypy_cache
+api/venv/
+api/__pycache__/
+api/.env*
+
+frontend/node_modules/
+frontend/dist/
+frontend/.env*
+frontend/.git

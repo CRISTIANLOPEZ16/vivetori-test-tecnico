@@ -1,0 +1,191 @@
+{
+  "name": "Vivetori - Ticket Processor",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "supabase-ticket",
+        "responseMode": "=onReceived",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -656,
+        256
+      ],
+      "id": "15a98c9b-355d-42d2-8c44-964d946b5493",
+      "name": "Webhook",
+      "webhookId": "15d30b00-7764-4f37-a191-44d5e5bb994e"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "17a1afb8-9170-44ed-bcf7-4dde24bd04d2",
+              "name": "body.record.id",
+              "value": "={{ $json.body.record.id }}",
+              "type": "string"
+            },
+            {
+              "id": "856bb807-095e-42df-b3ac-9a24fbb8ddda",
+              "name": "body.record.description",
+              "value": "={{ $json.body.record.description }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -448,
+        256
+      ],
+      "id": "e625e0e2-cf0d-4153-a010-746a267d42bd",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "5351f6f2-564b-4ede-862c-ef27e35b3b10",
+              "leftValue": "={{ $json.sentiment }}",
+              "rightValue": "Negativo",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "IF Sentiment is Negative",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        256
+      ],
+      "id": "0deca467-8e7e-4923-ad3b-206f4046ccb6"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "notification",
+              "value": "={{ `Simulated email sent: Negative sentiment detected for ticket ${$json.ticket_id}` }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Simulate Email",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        192,
+        96
+      ],
+      "id": "6a33cd93-8a60-404f-bcd5-de651cecc09d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vivetori-back.vercel.app/process-ticket",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=ticket_id",
+              "value": "={{ $json.body.record.id }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $json.body.record.description }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -272,
+        256
+      ],
+      "id": "fa5c2061-e72a-41d5-97fd-eb04e4789afa",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Sentiment is Negative": {
+      "main": [
+        [
+          {
+            "node": "Simulate Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "IF Sentiment is Negative",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "0f4e74bd-bbc9-4063-aef4-30f5f515b4f2",
+  "meta": {
+    "instanceId": "d42de6485f3ca65c39db1dd8f29cead775c03e52607dba85d3870582acdb8771"
+  },
+  "id": "ZOAb64mUXrVEjwzLrxSW9",
+  "tags": []
+}
