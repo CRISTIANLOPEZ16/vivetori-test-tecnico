@@ -52,3 +52,7 @@ curl --location 'https://vivetori-back.vercel.app/process-ticket' \
   "ticket_id": "cfadfb6d-6f5d-4266-ab31-45541bf44cb6",
   "description": "La aplicación funciona, no es fantástica ni mala, trabajo aceptable"
 }'
+```
+
+### 3. Estrategia usada para propmpt engineering
+Usé prompt engineering orientado a salida estructurada: system prompt con reglas/enum cerrados para category y sentiment, más {format_instructions} del PydanticOutputParser para obligar JSON tipado (TicketAnalysis) con temperature=0. Si el LLM falla o no parsea, activo fallbacks: HF para sentimiento + reglas por keywords para categoría, y como último recurso sentimiento neutral.
